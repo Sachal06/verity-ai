@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Verity AI</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 120'%3E%3Cpath d='M50 0 95 15v45c0 25-20 45-45 58C25 105 5 85 5 60V15z' fill='%2314b8a6'/%3E%3Cpath d='M27 60l10-10 9 10 20-24 10 10-30 34z' fill='white'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f4f6fb; --surface:#ffffff; --surface2:#f8fafd; --ink:#0b1b3a; --mute:#5b6b84; --line:#e2e8f2;
+    --accent:#0d9488; --accent-ink:#ffffff; --accent-soft:rgba(13,148,136,.10);
+    --safe:#15803d; --warn:#b45309; --bad:#c62828;
+    --safe-soft:rgba(21,128,61,.10); --warn-soft:rgba(180,83,9,.10); --bad-soft:rgba(198,40,40,.10);
+    --hl-up:rgba(198,40,40,.22); --hl-down:rgba(21,128,61,.22);
+    --shadow:0 1px 2px rgba(11,27,58,.05),0 8px 24px rgba(11,27,58,.06);
+    --hero:radial-gradient(900px 380px at 15% -10%,rgba(13,148,136,.13),transparent 60%),
+           radial-gradient(700px 320px at 95% 0%,rgba(59,91,219,.10),transparent 60%);
+  }
+  :root[data-theme="dark"]{
+    --bg:#0a1224; --surface:#101b33; --surface2:#0d1730; --ink:#e8eef9; --mute:#93a4c3; --line:#22314f;
+    --accent:#2dd4bf; --accent-ink:#052e2b; --accent-soft:rgba(45,212,191,.12);
+    --safe:#34d399; --warn:#fbbf24; --bad:#f87171;
+    --safe-soft:rgba(52,211,153,.12); --warn-soft:rgba(251,191,36,.12); --bad-soft:rgba(248,113,113,.12);
+    --hl-up:rgba(248,113,113,.30); --hl-down:rgba(52,211,153,.28);
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.28);
+    --hero:radial-gradient(900px 380px at 15% -10%,rgba(45,212,191,.12),transparent 60%),
+           radial-gradient(700px 320px at 95% 0%,rgba(124,156,255,.10),transparent 60%);
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#0a1224; --surface:#101b33; --surface2:#0d1730; --ink:#e8eef9; --mute:#93a4c3; --line:#22314f;
+      --accent:#2dd4bf; --accent-ink:#052e2b; --accent-soft:rgba(45,212,191,.12);
+      --safe:#34d399; --warn:#fbbf24; --bad:#f87171;
+      --safe-soft:rgba(52,211,153,.12); --warn-soft:rgba(251,191,36,.12); --bad-soft:rgba(248,113,113,.12);
+      --hl-up:rgba(248,113,113,.30); --hl-down:rgba(52,211,153,.28);
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.28);
+      --hero:radial-gradient(900px 380px at 15% -10%,rgba(45,212,191,.12),transparent 60%),
+             radial-gradient(700px 320px at 95% 0%,rgba(124,156,255,.10),transparent 60%);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);background-image:var(--hero);background-repeat:no-repeat;color:var(--ink);
+    font:16px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* header */
+  .top{position:sticky;top:0;z-index:10;backdrop-filter:saturate(1.4) blur(12px);
+    background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
+  .top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.02em}
+  .brand svg{width:26px;height:31px}
+  .tag{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--accent);background:var(--accent-soft);
+    padding:2px 8px;border-radius:99px}
+  .top-r{display:flex;align-items:center;gap:12px}
+  .status{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+  .status i{width:8px;height:8px;border-radius:50%;background:var(--mute)}
+  .status.ok i{background:var(--safe);box-shadow:0 0 0 4px var(--safe-soft)}
+  .icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface);
+    color:var(--ink);cursor:pointer;display:grid;place-items:center}
+  .icon-btn:hover{border-color:var(--accent)}
+
+  /* hero */
+  .hero{padding:56px 0 28px;max-width:760px}
+  .eyebrow{margin:0 0 12px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+  h1{margin:0 0 14px;font-size:clamp(30px,5vw,46px);line-height:1.1;letter-spacing:-.03em;font-weight:750}
+  .lead{margin:0;color:var(--mute);font-size:18px}
+
+  /* cards */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:24px}
+  .card h2{margin:0 0 14px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+  section{margin-bottom:20px}
+
+  /* analyzer */
+  textarea{width:100%;min-height:150px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+    font:inherit;line-height:1.55;background:var(--surface2);color:var(--ink)}
+  textarea::placeholder{color:var(--mute)}
+  textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+  .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .grow{flex:1}
+  .count{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+  button{font:inherit;cursor:pointer}
+  .btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 18px;border-radius:11px;font-weight:600}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);padding:10px 26px}
+  .btn.primary:hover{filter:brightness(1.06)}
+  .btn:disabled{opacity:.55;cursor:not-allowed;filter:none}
+  .btn.danger{color:var(--bad)}
+  .btn.small{padding:7px 12px;font-size:14px}
+  .samples{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px;padding-top:16px;border-top:1px dashed var(--line)}
+  .samples span{font-size:13px;color:var(--mute);margin-right:2px}
+  .chip{border:1px solid var(--line);background:var(--surface2);color:var(--ink);font-size:13px;padding:5px 12px;border-radius:99px}
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* result */
+  .grid2{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:20px}
+  .grid2b{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:860px){.grid2,.grid2b{grid-template-columns:1fr}}
+  .verdict{text-align:center}
+  .gauge{width:240px;max-width:100%;margin:0 auto}
+  .gauge svg{width:100%;display:block}
+  .gauge .trk{stroke:var(--line)}
+  .gauge .val{transition:stroke-dasharray .9s cubic-bezier(.2,.8,.2,1),stroke .3s}
+  .gauge text{fill:var(--ink);font-weight:750;font-variant-numeric:tabular-nums}
+  .badge{display:inline-block;margin-top:2px;padding:5px 16px;border-radius:99px;font-weight:700;font-size:13px;letter-spacing:.08em}
+  .badge.safe{color:var(--safe);background:var(--safe-soft)} .badge.suspicious{color:var(--warn);background:var(--warn-soft)}
+  .badge.dangerous{color:var(--bad);background:var(--bad-soft)}
+  .cat{margin:12px 0 2px;font-size:20px;font-weight:700;letter-spacing:-.01em}
+  .meta{font-size:13px;color:var(--mute)}
+  .advice{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);text-align:left}
+  .advice p{margin:0 0 8px}
+  .advice .ur{color:var(--mute);font-size:15px;margin:0}
+  .hl{font-size:18px;line-height:2.05;word-break:break-word;white-space:pre-wrap}
+  .hl span{border-radius:5px;padding:2px 0}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:12px 0 0}
+  .legend b{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:6px}
+  .note{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-size:14px;color:var(--mute)}
+  ul.sig{list-style:none;margin:0;padding:0}
+  ul.sig li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+  ul.sig li:last-child{border-bottom:0}
+  ul.sig .dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--bad);margin-top:8px}
+  ul.sig small{display:block;color:var(--mute);word-break:break-all}
+  .empty{color:var(--mute);margin:0}
+  .prob{display:grid;grid-template-columns:150px 1fr 44px;gap:12px;align-items:center;font-size:14px;margin:9px 0}
+  .prob .t{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+  .prob .f{height:100%;border-radius:99px;background:var(--accent);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+  .prob .p{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+  select{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--ink)}
+  .fade{animation:fade .35s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* overview */
+  .head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+  .head h2{margin:0}
+  .acts{display:flex;gap:8px;flex-wrap:wrap}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:18px 0 6px}
+  .stat{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .stat b{display:block;font-size:30px;line-height:1.1;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .stat span{font-size:13px;color:var(--mute)}
+  .stat.bad b{color:var(--bad)} .stat.warn b{color:var(--warn)} .stat.safe b{color:var(--safe)}
+  .foot-note{font-size:13px;color:var(--mute);margin:12px 0 0}
+  .modelrow{display:flex;gap:28px;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+  .modelrow div{font-size:13px;color:var(--mute)} .modelrow b{display:block;font-size:16px;color:var(--ink);font-weight:650}
+  .alert{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:14px}
+  footer{padding:18px 0 48px;font-size:13px;color:var(--mute);text-align:center}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:20;
+    background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;font-size:14px;box-shadow:var(--shadow);
+    transition:opacity .25s,transform .25s;max-width:calc(100vw - 32px)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .skeleton{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--line),var(--surface2),var(--line));
+    background-size:200% 100%;animation:sk 1.2s linear infinite;margin:10px 0}
+  @keyframes sk{to{background-position:-200% 0}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand">
+    <svg viewBox="0 0 100 120" aria-hidden="true"><path d="M50 0 95 15v45c0 25-20 45-45 58C25 105 5 85 5 60V15z" fill="var(--accent)"/><path d="M27 60l10-10 9 10 20-24 10 10-30 34z" fill="var(--accent-ink)"/></svg>
+    <span>Verity</span><span class="tag">AI</span>
+  </div>
+  <div class="top-r">
+    <span class="status" id="status"><i></i><span id="modelver">Connecting</span></span>
+    <button class="icon-btn" id="theme" aria-label="Switch light or dark theme" title="Switch theme">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <p class="eyebrow">Explainable scam detection</p>
+    <h1>Know if a message is a scam, and exactly why.</h1>
+    <p class="lead">Paste any SMS or WhatsApp message in English, Roman Urdu or Urdu. Verity returns a verdict, the evidence behind it, and clear advice.</p>
+  </div>
+
+  <section class="card" aria-labelledby="in-h">
+    <h2 id="in-h">Message to analyze</h2>
+    <textarea id="text" maxlength="5000" aria-label="Message to analyze"
+      placeholder="Paste a suspicious message here. Example: Aap ka JazzCash account block ho jaye ga, abhi verify karein..."></textarea>
+    <div class="bar">
+      <button class="btn primary" id="go" disabled>Analyze message</button>
+      <button class="btn" id="clear">Clear</button>
+      <span class="grow"></span>
+      <span class="count" id="count">0 / 5000</span>
+    </div>
+    <div class="samples">
+      <span>Try an example:</span>
+      <button class="chip" data-s="Congratulations! You have won Rs 50,000 in the Easypaisa lucky draw. Claim now: bit.ly/3xK9pQ">Prize scam</button>
+      <button class="chip" data-s="Aap ka JazzCash account block ho jaye ga. Abhi verify karein http://jazzcash-verify.xyz/login">Phishing</button>
+      <button class="chip" data-s="Bhai ghalti se 25,000 aap ke account mein chale gaye, wapas bhej dein aur code bata dein.">OTP fraud</button>
+      <button class="chip" data-s="Your OTP is 482913. Do not share it with anyone. - Meezan Bank">Real bank OTP</button>
+      <button class="chip" data-s="Assalam o alaikum, kal meeting 10 baje hai, please confirm kar dein.">Normal message</button>
+    </div>
+  </section>
+
+  <div id="result" hidden aria-live="polite">
+    <div class="grid2">
+      <section class="card verdict">
+        <h2>Verdict</h2>
+        <div class="gauge">
+          <svg viewBox="0 0 200 118" role="img" aria-label="Risk gauge">
+            <path class="trk" d="M20 100A80 80 0 0 1 180 100" fill="none" stroke-width="14" stroke-linecap="round"/>
+            <path class="val" id="arc" d="M20 100A80 80 0 0 1 180 100" fill="none" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 252"/>
+            <text id="gnum" x="100" y="92" text-anchor="middle" font-size="40">0%</text>
+          </svg>
+        </div>
+        <span class="badge" id="badge"></span>
+        <div class="cat" id="cat"></div>
+        <div class="meta" id="lang"></div>
+        <div class="advice"><p id="advEn"></p><p class="ur" id="advUr"></p></div>
+      </section>
+      <section class="card">
+        <h2>Why: word impact on risk</h2>
+        <div class="hl" id="hl"></div>
+        <div class="legend"><span><b style="background:var(--hl-up)"></b>raises risk</span><span><b style="background:var(--hl-down)"></b>lowers risk</span><span>unmarked = neutral</span></div>
+        <p class="note">Each word is removed in turn and the change in the model's confidence is measured. Hover a word to see how strongly it matters.</p>
+      </section>
+    </div>
+    <div class="grid2b" style="margin-top:20px">
+      <section class="card"><h2>Forensic signals</h2><ul class="sig" id="signals"></ul></section>
+      <section class="card"><h2>Message type probability</h2><div id="bars"></div></section>
+    </div>
+    <section class="card" style="margin-top:20px">
+      <h2>Was this classification correct?</h2>
+      <div class="bar" style="margin-top:0">
+        <label for="fbLabel" class="meta">Correct label</label>
+        <select id="fbLabel"></select>
+        <button class="btn small" id="fbSend">Submit correction</button>
+        <span class="meta" id="fbMsg"></span>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" id="overview" aria-labelledby="ov-h">
+    <div class="head">
+      <h2 id="ov-h">System overview</h2>
+      <div class="acts">
+        <button class="btn small" id="retrain" title="Retrain the model using submitted feedback">Retrain model</button>
+        <button class="btn small danger" id="reset" title="Clear the usage counters">Reset statistics</button>
+      </div>
+    </div>
+    <div class="stats" id="stats"><div class="skeleton" style="grid-column:1/-1"></div></div>
+    <p class="foot-note">All-time totals are stored on this server and persist across page refreshes. Use Reset statistics to start from zero.</p>
+    <div class="alert" id="alert" hidden></div>
+    <div class="modelrow" id="modelrow"></div>
+  </section>
+</main>
+<footer class="wrap">Messages you analyze are never stored; only a hash and anonymous counts are kept. Nothing leaves this server.</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const ARC = 251.3;
+const LABELS = ["legit","prize_scam","account_phishing","otp_fraud","job_scam","investment_scam"];
+const NICE = {legit:"Legitimate",prize_scam:"Prize / relief scam",account_phishing:"Account phishing",
+  otp_fraud:"OTP / PIN fraud",job_scam:"Job scam",investment_scam:"Investment scam"};
+const LANG = {english:"English","roman-urdu":"Roman Urdu",urdu:"Urdu",mixed:"Mixed language",unknown:"Unknown"};
+const VCOL = {safe:"var(--safe)",suspicious:"var(--warn)",dangerous:"var(--bad)"};
+const key = new URLSearchParams(location.search).get("key");
+const headers = () => Object.assign({"Content-Type":"application/json"}, key ? {"X-API-Key":key} : {});
+let last = null, lastText = "";
+
+function el(tag, props, ...kids){
+  const e = document.createElement(tag);
+  Object.entries(props||{}).forEach(([k,v]) => k === "text" ? e.textContent = v : k === "style" ? e.style.cssText = v : e.setAttribute(k,v));
+  kids.forEach(k => e.append(k));
+  return e;
+}
+let toastT;
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove("show"), 3200); }
+async function api(path, opts){
+  const r = await fetch(path, Object.assign({headers:headers()}, opts));
+  let body = null; try{ body = await r.json(); }catch(_){}
+  if(!r.ok) throw new Error((body && body.detail) ? (typeof body.detail === "string" ? body.detail : "Invalid request") : (r.status + " " + r.statusText));
+  return body;
+}
+
+/* theme */
+(function(){
+  try{ const s = localStorage.getItem("verity-theme"); if(s) document.documentElement.dataset.theme = s; }catch(_){}
+  $("theme").onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light");
+    const nxt = cur === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = nxt;
+    try{ localStorage.setItem("verity-theme", nxt); }catch(_){}
+  };
+})();
+
+/* input */
+LABELS.forEach(l => $("fbLabel").appendChild(el("option",{value:l,text:NICE[l]})));
+const syncInput = () => { const n = $("text").value.length; $("count").textContent = n + " / 5000"; $("go").disabled = !$("text").value.trim(); };
+$("text").addEventListener("input", syncInput);
+$("text").addEventListener("keydown", e => { if(e.key === "Enter" && (e.ctrlKey || e.metaKey)) analyze(); });
+$("go").onclick = analyze;
+$("clear").onclick = () => { $("text").value = ""; syncInput(); $("result").hidden = true; $("text").focus(); };
+document.querySelectorAll(".chip").forEach(b => b.onclick = () => { $("text").value = b.dataset.s; syncInput(); analyze(); });
+
+async function analyze(){
+  const text = $("text").value.trim();
+  if(!text) return;
+  $("go").disabled = true; $("go").textContent = "Analyzing...";
+  try{
+    last = await api("/api/analyze",{method:"POST",body:JSON.stringify({text})});
+    lastText = text; render(last, text); loadStats();
+    $("result").scrollIntoView({behavior:"smooth",block:"nearest"});
+  }catch(e){ toast("Could not analyze: " + e.message); }
+  finally{ $("go").textContent = "Analyze message"; syncInput(); }
+}
+
+function render(d, text){
+  const r = $("result"); r.hidden = false; r.classList.remove("fade"); void r.offsetWidth; r.classList.add("fade");
+  const col = VCOL[d.verdict], pct = Math.round(d.risk * 100);
+  const arc = $("arc"); arc.style.stroke = col; arc.style.strokeDasharray = "0 " + ARC;
+  requestAnimationFrame(() => requestAnimationFrame(() => { arc.style.strokeDasharray = (pct/100*ARC) + " " + ARC; }));
+  $("gnum").textContent = pct + "%";
+  const b = $("badge"); b.textContent = d.verdict.toUpperCase(); b.className = "badge " + d.verdict;
+  $("cat").textContent = NICE[d.category];
+  $("lang").textContent = "Language: " + (LANG[d.language] || d.language);
+  $("advEn").textContent = d.advice.en; $("advUr").textContent = d.advice.roman_urdu;
+
+  const hl = $("hl"); hl.textContent = ""; let pos = 0;
+  (d.tokens||[]).forEach(t => {
+    if(t.start > pos) hl.append(text.slice(pos, t.start));
+    const up = t.impact > 0.15, down = t.impact < -0.15;
+    const s = el("span",{text:text.slice(t.start,t.end),
+      title: up ? "Raises risk (" + Math.round(t.impact*100) + "% of the strongest signal)"
+           : down ? "Lowers risk (" + Math.round(-t.impact*100) + "% of the strongest signal)" : "Little effect"});
+    if(up || down){
+      const a = Math.min(1, 0.35 + Math.abs(t.impact)*0.65);
+      s.style.background = (up ? "var(--hl-up)" : "var(--hl-down)");
+      s.style.boxShadow = "inset 0 -2px 0 " + (up ? "var(--bad)" : "var(--safe)"); s.style.opacity = a < 0.5 ? .8 : 1;
+    }
+    hl.append(s); pos = t.end;
+  });
+  if(pos < text.length) hl.append(text.slice(pos));
+
+  const ul = $("signals"); ul.textContent = "";
+  if(!d.signals.length) ul.appendChild(el("li",{},el("p",{class:"empty",text:"No suspicious technical signals were found."})));
+  d.signals.forEach(s => {
+    const body = el("div",{}, el("span",{text:s.label}));
+    if(s.detail) body.append(el("small",{text:s.detail}));
+    ul.appendChild(el("li",{}, el("i",{class:"dot"}), body));
+  });
+
+  const bars = $("bars"); bars.textContent = "";
+  Object.entries(d.category_probabilities).sort((a,b)=>b[1]-a[1]).forEach(([k,v]) => {
+    const f = el("div",{class:"f",style:"width:0"});
+    bars.appendChild(el("div",{class:"prob"}, el("span",{text:NICE[k]}), el("div",{class:"t"},f), el("span",{class:"p",text:(v*100).toFixed(0)+"%"})));
+    requestAnimationFrame(() => requestAnimationFrame(() => f.style.width = (v*100)+"%"));
+  });
+  $("fbLabel").value = d.category; $("fbMsg").textContent = ""; $("fbSend").disabled = false;
+}
+
+$("fbSend").onclick = async () => {
+  if(!last) return;
+  $("fbSend").disabled = true;
+  try{
+    await api("/api/feedback",{method:"POST",body:JSON.stringify({text:lastText,predicted:last.category,correct_label:$("fbLabel").value})});
+    $("fbMsg").textContent = "Thank you. Saved for the next retrain."; loadStats();
+  }catch(e){ $("fbSend").disabled = false; toast("Could not save feedback: " + e.message); }
+};
+
+/* overview */
+function statCard(label, n, cls){ return el("div",{class:"stat "+(cls||"")}, el("b",{text:String(n)}), el("span",{text:label})); }
+async function loadStats(){
+  try{
+    const h = await fetch("/api/health").then(r => r.json());
+    $("status").classList.add("ok"); $("modelver").textContent = "Model " + h.model_version;
+  }catch(_){ $("status").classList.remove("ok"); $("modelver").textContent = "Offline"; }
+  try{
+    const s = await api("/api/stats"); const v = s.by_verdict || {};
+    const grid = $("stats"); grid.textContent = "";
+    grid.append(statCard("Total analyses", s.total_analyses), statCard("Dangerous", v.dangerous||0, "bad"),
+      statCard("Suspicious", v.suspicious||0, "warn"), statCard("Safe", v.safe||0, "safe"), statCard("Feedback received", s.feedback.total));
+    const a = $("alert");
+    if(s.drift.alert){ a.hidden = false; a.textContent = "Drift alert: the average risk of recent messages shifted by " + s.drift.mean_risk_shift + ". Consider retraining."; }
+    else a.hidden = true;
+    try{
+      const m = await api("/api/model"), sys = (m.metrics||{}).system || {};
+      const pc = x => x == null ? "n/a" : Math.round(x*100) + "%";
+      const row = $("modelrow"); row.textContent = "";
+      [["Model version", m.version],["Training samples", m.train_samples],["Scam recall (held-out)", pc(sys.scam_recall)],["Scam precision (held-out)", pc(sys.scam_precision)]]
+        .forEach(([k,val]) => row.appendChild(el("div",{}, el("b",{text:String(val)}), k)));
+    }catch(_){}
+  }catch(e){
+    $("stats").textContent = ""; $("stats").appendChild(el("p",{class:"empty",style:"grid-column:1/-1",
+      text: /401|API key/i.test(e.message) ? "Statistics need an API key. Open this page with ?key=YOUR_KEY." : "Statistics are unavailable right now."}));
+  }
+}
+$("reset").onclick = async () => {
+  if(!confirm("Reset all usage statistics to zero? Submitted feedback is kept.")) return;
+  try{ const r = await api("/api/stats/reset",{method:"POST"}); toast("Statistics reset (" + r.cleared + " records cleared)."); loadStats(); }
+  catch(e){ toast("Reset failed: " + e.message); }
+};
+$("retrain").onclick = async () => {
+  const b = $("retrain"); b.disabled = true; b.textContent = "Retraining...";
+  try{ const r = await api("/api/retrain",{method:"POST"}); toast("Model retrained with " + r.feedback_used + " feedback samples."); loadStats(); }
+  catch(e){ toast("Retrain failed: " + e.message); }
+  finally{ b.disabled = false; b.textContent = "Retrain model"; }
+};
+syncInput(); loadStats();
+</script>
+</body>
+</html>

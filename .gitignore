@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+verity_data/
+.venv/
+.idea/
+.vscode/
+Thumbs.db
+*.pptx
