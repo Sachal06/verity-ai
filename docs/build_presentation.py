@@ -622,7 +622,7 @@ for big, small in stats:
 box(s, MX, 5.85, CW, 0.95, fill=NAVY, r=0.14)
 txt(s, MX + 0.3, 5.85, CW - 0.6, 0.95,
     [[("Honest note:  ", {"bold": True, "color": CYAN}),
-      ("the hand-written messages were scored on first sight, not tuned on. Training data is synthetic, so real-world accuracy will still differ.", {})]],
+      ("the 97% was scored on first sight, before any fix for those messages. Training data is synthetic, so real-world accuracy will still differ.", {})]],
     size=15, color=WHITE, anchor="m")
 
 # =====================================================================================
